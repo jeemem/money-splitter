@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="tl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Money Splitter</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#101827;color:#f8fafc;padding:calc(22px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));}
+main{max-width:480px;margin:0 auto}
+h1{font-size:28px;margin:8px 0}
+.sub,.hint,.note{color:#b7c3d3;line-height:1.5}
+.sub{margin:0 0 22px}
+.panel{background:#1c293b;border:1px solid #35465e;border-radius:20px;padding:20px}
+label{display:block;font-weight:700;margin-bottom:10px}
+.input{display:flex;align-items:center;gap:10px;background:#101827;border:1px solid #60718a;border-radius:13px;padding:0 14px}
+.currency{font-size:21px;color:#bdc9d8}
+input{display:block;width:100%;min-width:0;padding:15px 0;border:0;outline:0;background:transparent;color:#fff;font-size:22px}
+.hint{font-size:13px;margin:8px 0 0}
+.results{display:grid;gap:12px;margin-top:20px}
+.result{background:#26364c;border-radius:15px;padding:16px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.name{font-weight:700}
+.amount{font-size:clamp(18px,5vw,23px);font-weight:800;white-space:nowrap}
+.detail{font-size:13px;color:#c2cedc;margin-top:5px}
+.track{height:8px;background:#43546b;border-radius:20px;overflow:hidden;margin-top:13px}
+.fill{height:100%;border-radius:20px}
+.savings .fill{width:50%;background:#22c55e}
+.spending .fill{width:30%;background:#60a5fa}
+.backup .fill{width:20%;background:#fbbf24}
+.total{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #43546b;margin-top:18px;padding-top:16px;font-weight:800}
+button{width:100%;margin-top:16px;padding:14px;border:1px solid #60718a;border-radius:13px;background:#26364c;color:#fff;font-size:16px;font-weight:700}
+button:active{opacity:.8}
+.note{font-size:13px;margin:16px 2px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Money Splitter</h1>
+  <p class="sub">Ilagay ang total mong pera. Automatic na hahatiin ito sa 50/30/20 budget.</p>
+  <section class="panel">
+    <label for="amount">Magkano ang pera mo?</label>
+    <div class="input">
+      <span class="currency">₱</span>
+      <input id="amount" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Hal. 14650" value="14650">
+    </div>
+    <p class="hint">Puwede kang maglagay ng bagong amount kahit kailan.</p>
+    <div class="results" aria-live="polite">
+      <div class="result savings">
+        <div class="head"><span class="name">Savings · 50%</span><span class="amount" id="savings">₱7,325.00</span></div>
+        <div class="detail">Para sa future goals</div><div class="track"><div class="fill"></div></div>
+      </div>
+      <div class="result spending">
+        <div class="head"><span class="name">Personal spending · 30%</span><span class="amount" id="spending">₱4,395.00</span></div>
+        <div class="detail">Para sa wants at regular na gastos</div><div class="track"><div class="fill"></div></div>
+      </div>
+      <div class="result backup">
+        <div class="head"><span class="name">Backup money · 20%</span><span class="amount" id="backup">₱2,930.00</span></div>
+        <div class="detail">Para sa unexpected expenses</div><div class="track"><div class="fill"></div></div>
+      </div>
+    </div>
+    <div class="total"><span>Total money</span><span id="total">₱14,650.00</span></div>
+    <button id="reset" type="button">I-reset</button>
+  </section>
+  <p class="note">Tip: Ihiwalay ang backup money sa regular spending at gamitin lang kapag may hindi inaasahang kailangan.</p>
+</main>
+<script>
+(function(){
+  var input=document.getElementById('amount');
+  var fmt=new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:2,maximumFractionDigits:2});
+  function update(){
+    var raw=input.value.replace(/,/g,'').trim();
+    var n=raw===''?0:Number(raw);
+    if(!Number.isFinite(n)||n<0)n=0;
+    document.getElementById('savings').textContent=fmt.format(n*.50);
+    document.getElementById('spending').textContent=fmt.format(n*.30);
+    document.getElementById('backup').textContent=fmt.format(n*.20);
+    document.getElementById('total').textContent=fmt.format(n);
+  }
+  input.addEventListener('input',update);
+  input.addEventListener('change',update);
+  document.getElementById('reset').addEventListener('click',function(){
+    input.value='';update();input.focus();
+  });
+  update();
+})();
+</script>
+</body>
+</html>
